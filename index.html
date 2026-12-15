@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قیمت لحظه‌ای طلای ۱۸ عیار، دلار و ارزش واقعی طلا</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
+<style>
+  :root{
+    --bg:#0e1116; --card:#171c24; --line:#26303c; --txt:#eef2f7; --dim:#93a1b3;
+    --gold:#e5b93c; --up:#2ecc71; --down:#ff5c5c; --accent:#4da3ff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f4f6f9; --card:#ffffff; --line:#e2e8f0; --txt:#131a22; --dim:#5b6b7d; --gold:#b8860b; }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:18px 14px 40px; background:var(--bg); color:var(--txt);
+    font-family:Vazirmatn,system-ui,Tahoma,sans-serif; line-height:1.7;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:1.15rem;margin:0 0 4px;font-weight:700}
+  .sub{color:var(--dim);font-size:.8rem;margin-bottom:16px}
+  .grid{display:grid;gap:12px}
+  @media(min-width:620px){ .grid.two{grid-template-columns:1fr 1fr} }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:16px 18px; position:relative; overflow:hidden;
+  }
+  .card .label{font-size:.82rem;color:var(--dim);display:flex;align-items:center;gap:6px}
+  .card .value{font-size:1.75rem;font-weight:800;letter-spacing:-.5px;margin-top:6px;direction:ltr;text-align:right}
+  .card .unit{font-size:.8rem;color:var(--dim);font-weight:500;margin-inline-start:4px}
+  .card .chg{font-size:.8rem;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;color:var(--dim)}
+  .chg b{font-weight:700}
+  .up{color:var(--up)} .down{color:var(--down)}
+  .card.gold{border-color:rgba(229,185,60,.45)}
+  .card.gold .value{color:var(--gold)}
+  .card.real .value{color:var(--accent)}
+  .card.gap .value{color:var(--txt)}
+  .badge{
+    display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:999px;
+    background:rgba(77,163,255,.14);color:var(--accent);font-weight:600;
+  }
+  .badge.neg{background:rgba(255,92,92,.14);color:var(--down)}
+  .badge.pos{background:rgba(46,204,113,.14);color:var(--up)}
+  .formula{font-size:.78rem;color:var(--dim);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  .formula code{direction:ltr;display:inline-block;font-family:ui-monospace,monospace;color:var(--txt)}
+  .status{font-size:.75rem;color:var(--dim);margin-top:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-inline-end:5px;animation:pulse 1.6s infinite}
+  .dot.err{background:var(--down);animation:none}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  button{
+    font-family:inherit;font-size:.8rem;background:transparent;color:var(--accent);
+    border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:40px;
+  }
+  .note{font-size:.75rem;color:var(--dim);margin-top:14px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>قیمت طلای ۱۸ عیار، دلار و ارزش واقعی طلا</h1>
+  <div class="sub">به‌روزرسانی خودکار هر ۶۰ ثانیه — منبع: tgju.org</div>
+
+  <div class="grid two">
+    <div class="card gold">
+      <div class="label">طلای ۱۸ عیار (هر گرم)</div>
+      <div class="value"><span id="g18">—</span><span class="unit">تومان</span></div>
+      <div class="chg">
+        <span>تغییر روز: <b id="g18c">—</b></span>
+        <span>کمترین: <b id="g18l">—</b></span>
+        <span>بیشترین: <b id="g18h">—</b></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">دلار آمریکا (بازار آزاد)</div>
+      <div class="value"><span id="usd">—</span><span class="unit">تومان</span></div>
+      <div class="chg">
+        <span>تغییر روز: <b id="usdc">—</b></span>
+        <span>کمترین: <b id="usdl">—</b></span>
+        <span>بیشترین: <b id="usdh">—</b></span>
+      </div>
+    </div>
+
+    <div class="card real">
+      <div class="label">ارزش واقعی طلای ۱۸ عیار (هر گرم)</div>
+      <div class="value"><span id="real">—</span><span class="unit">تومان</span></div>
+      <div class="chg">
+        <span>مبنای محاسبه: انس جهانی × نرخ دلار</span>
+      </div>
+      <div class="formula">
+        <code>ons ÷ 31.1035 × 0.75 × دلار</code>
+      </div>
+    </div>
+
+    <div class="card gap">
+      <div class="label">اختلاف ارزش واقعی با طلای ۱۸ عیار داخلی</div>
+      <div class="value"><span id="gap">—</span><span class="unit">تومان</span></div>
+      <div class="chg">
+        <span id="bubbleWrap">حباب: <b id="bubble">—</b></span>
+      </div>
+      <div class="formula">
+        <code>ارزش واقعی − قیمت بازار داخلی</code>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">انس طلای جهانی</div>
+      <div class="value"><span id="ons">—</span><span class="unit">دلار</span></div>
+      <div class="chg">
+        <span>تغییر روز: <b id="onsc">—</b></span>
+        <span>کمترین: <b id="onsl">—</b></span>
+        <span>بیشترین: <b id="onsh">—</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="status">
+    <span><span class="dot" id="dot"></span><span id="status">در حال دریافت داده…</span></span>
+    <button id="refresh">به‌روزرسانی دستی</button>
+  </div>
+
+  <div class="note">
+    «ارزش واقعی» قیمت ذاتی هر گرم طلای ۱۸ عیار بر پایه انس جهانی و نرخ دلار است؛ اختلاف مثبت آن با قیمت بازار همان حباب/اختلاف بازار داخلی است.
+    اعداد از جدول روزانه tgju خوانده می‌شوند و ممکن است چند دقیقه با آخرین معامله فاصله داشته باشند.
+  </div>
+</div>
+
+<script>
+const API = "https://api.tgju.org/v1/market/indicator/summary-table-data/";
+const OZ_TO_GRAM = 31.1034768;
+
+const num = s => parseFloat(String(s).replace(/<[^>]*>/g,"").replace(/,/g,"").replace(/[^\d.\-]/g,""));
+const fmt = n => n.toLocaleString("fa-IR", {maximumFractionDigits: 0});
+const fmt2 = n => n.toLocaleString("fa-IR", {maximumFractionDigits: 2});
+
+function setChg(el, chgEl, pctEl, row){
+  const chg = num(row[4]), pct = row[5];
+  el.textContent = (chg > 0 ? "▲ " : chg < 0 ? "▼ " : "") + fmt(Math.abs(chg));
+  el.className = chg > 0 ? "up" : chg < 0 ? "down" : "";
+}
+
+async function get(sym){
+  const r = await fetch(API + sym + "?lang=fa&order_dir=desc&start=0&length=1", {cache:"no-store"});
+  if(!r.ok) throw new Error(sym);
+  const j = await r.json();
+  return j.data[0]; // [open, low, high, close, change, pct, date, jalali]
+}
+
+async function load(){
+  const dot = document.getElementById("dot");
+  const status = document.getElementById("status");
+  try{
+    const [g, d, o] = await Promise.all([get("geram18"), get("price_dollar_rl"), get("ons")]);
+
+    // طلای ۱۸ عیار (ریال → تومان)
+    const g18 = num(g[3]) / 10;
+    document.getElementById("g18").textContent = fmt(g18);
+    document.getElementById("g18l").textContent = fmt(num(g[1]) / 10);
+    document.getElementById("g18h").textContent = fmt(num(g[2]) / 10);
+    setChg(document.getElementById("g18c"), null, null, [0,0,0,0, num(g[4])/10, g[5]]);
+
+    // دلار (ریال → تومان)
+    const usd = num(d[3]) / 10;
+    document.getElementById("usd").textContent = fmt(usd);
+    document.getElementById("usdl").textContent = fmt(num(d[1]) / 10);
+    document.getElementById("usdh").textContent = fmt(num(d[2]) / 10);
+    setChg(document.getElementById("usdc"), null, null, [0,0,0,0, num(d[4])/10, d[5]]);
+
+    // انس
+    const ons = num(o[3]);
+    document.getElementById("ons").textContent = fmt2(ons);
+    document.getElementById("onsl").textContent = fmt2(num(o[1]));
+    document.getElementById("onsh").textContent = fmt2(num(o[2]));
+    setChg(document.getElementById("onsc"), null, null, o);
+
+    // ارزش واقعی
+    const real = ons / OZ_TO_GRAM * 0.75 * usd;
+    document.getElementById("real").textContent = fmt(real);
+
+    // اختلاف (ارزش واقعی − بازار داخلی) و حباب
+    const gap = real - g18;
+    const diffPct = (g18 / real - 1) * 100;
+    const gapEl = document.getElementById("gap");
+    gapEl.textContent = (gap > 0 ? "+" : gap < 0 ? "−" : "") + fmt(Math.abs(gap));
+    gapEl.className = gap > 0 ? "up" : gap < 0 ? "down" : "";
+    const b = document.getElementById("bubble");
+    b.textContent = (diffPct > 0 ? "+" : "") + fmt2(diffPct) + "٪";
+    b.className = diffPct > 0 ? "up" : "down";
+    document.getElementById("bubbleWrap").className = "badge " + (diffPct > 0 ? "pos" : "neg");
+
+    dot.className = "dot";
+    status.textContent = "آخرین به‌روزرسانی: " + new Date().toLocaleTimeString("fa-IR") +
+      " — تاریخ داده: " + (g[7] || g[6]);
+  }catch(e){
+    dot.className = "dot err";
+    status.textContent = "خطا در دریافت داده؛ اتصال اینترنت را بررسی کنید.";
+  }
+}
+
+document.getElementById("refresh").addEventListener("click", load);
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>
