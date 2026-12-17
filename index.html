@@ -3,675 +3,204 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ابر تحلیلگر</title>
+<title>قیمت لحظه‌ای طلای ۱۸ عیار، دلار و ارزش واقعی طلا</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
 <style>
+  :root{
+    --bg:#0e1116; --card:#171c24; --line:#26303c; --txt:#eef2f7; --dim:#93a1b3;
+    --gold:#e5b93c; --up:#2ecc71; --down:#ff5c5c; --accent:#4da3ff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f4f6f9; --card:#ffffff; --line:#e2e8f0; --txt:#131a22; --dim:#5b6b7d; --gold:#b8860b; }
+  }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{font-family:var(--gap-font);color:var(--gap-text);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;
-    background:
-      radial-gradient(900px 420px at 85% -10%, rgba(224,178,90,.16), transparent 60%),
-      radial-gradient(700px 380px at 5% 0%, rgba(76,154,255,.14), transparent 62%),
-      var(--gap-bg);
-    background-attachment:fixed}
-  .wrap{max-width:920px;margin:0 auto;padding:12px 12px calc(28px + env(safe-area-inset-bottom))}
-  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .seg{display:flex;gap:4px;background:var(--gap-surface-2);padding:4px;border-radius:12px;border:1px solid var(--gap-border)}
-  .seg button{flex:1;min-height:44px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--gap-text-2);font:inherit;font-size:14px;cursor:pointer}
-  .seg button.on{background:linear-gradient(135deg,var(--gap-accent),#e0b25a);color:var(--gap-on-accent);font-weight:700;box-shadow:0 4px 14px rgba(224,178,90,.32)}
-  .card{position:relative;background:linear-gradient(180deg,var(--gap-surface),var(--gap-surface));border:1px solid var(--gap-border);border-radius:var(--gap-radius);padding:14px;margin-top:12px;box-shadow:0 6px 22px rgba(0,0,0,.18);overflow:hidden}
-  .card::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,rgba(224,178,90,.55),rgba(76,154,255,.45),transparent);opacity:.9}
-  .card h2{margin:0 0 10px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
-  .card h2::before{content:"";width:4px;height:16px;border-radius:3px;background:linear-gradient(180deg,#e0b25a,#4c9aff)}
-  .muted{color:var(--gap-text-2);font-size:13px}
-  .price{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.2;
-    background:linear-gradient(120deg,#f3d79a,#e0b25a 45%,#ffe9b8);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .chg{font-size:14px;font-weight:700}
-  .up{color:var(--gap-success)} .down{color:var(--gap-danger)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .kv{background:linear-gradient(160deg,var(--gap-surface-2),rgba(76,154,255,.06));border:1px solid var(--gap-border);border-radius:10px;padding:10px 12px}
-  .kv .k{font-size:12px;color:var(--gap-text-2)}
-  .kv .v{font-size:16px;font-weight:700;margin-top:2px;color:#f0d9a6}
-  canvas{width:100%;display:block;border-radius:10px;background:linear-gradient(180deg,var(--gap-surface-2),rgba(76,154,255,.05));border:1px solid var(--gap-border)}
-  .verdict{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-  .score{width:62px;height:62px;flex:0 0 62px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800;border:4px solid var(--gap-border);background:var(--gap-surface-2);box-shadow:0 0 0 4px rgba(255,255,255,.03),0 0 18px rgba(224,178,90,.18)}
-  .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.22)}
-  ul.reasons{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
-  ul.reasons li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;background:var(--gap-surface-2);padding:8px 10px;border-radius:9px;border-right:2px solid var(--gap-border)}
-  .dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-top:7px}
-  ul.reasons li.p{border-right-color:var(--gap-success);background:linear-gradient(90deg,rgba(46,204,113,.10),var(--gap-surface-2) 55%)}
-  ul.reasons li.n{border-right-color:var(--gap-danger);background:linear-gradient(90deg,rgba(231,76,60,.10),var(--gap-surface-2) 55%)}
-  .dot.p{background:var(--gap-success);box-shadow:0 0 8px var(--gap-success)} .dot.n{background:var(--gap-danger);box-shadow:0 0 8px var(--gap-danger)} .dot.z{background:var(--gap-text-2)}
-  button.act{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--gap-border);background:var(--gap-surface-2);color:var(--gap-text);font:inherit;font-size:14px;cursor:pointer}
-  button.act.primary{background:linear-gradient(135deg,var(--gap-accent),#e0b25a);color:var(--gap-on-accent);border-color:transparent;font-weight:700;box-shadow:0 5px 16px rgba(224,178,90,.3)}
-  select,input{min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--gap-border);background:var(--gap-surface-2);color:var(--gap-text);font:inherit;font-size:15px}
-  input[type=file]{padding:8px}
-  .empty{text-align:center;padding:26px 14px}
-  .empty p{margin:0 0 14px;color:var(--gap-text-2);font-size:14px}
-  .err{background:var(--gap-surface-2);border-right:3px solid var(--gap-danger);padding:10px 12px;border-radius:8px;font-size:13px;margin-top:10px}
-  details{margin-top:10px}
-  summary{cursor:pointer;font-size:13px;color:var(--gap-text-2);min-height:32px}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--gap-text-2);margin-top:8px}
-  .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-left:5px}
-  .spinner{width:18px;height:18px;border:2px solid var(--gap-border);border-top-color:var(--gap-accent);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;vertical-align:-3px}
-  @keyframes sp{to{transform:rotate(360deg)}}
-  @media(min-width:640px){ .grid{grid-template-columns:repeat(4,1fr)} .wrap{padding:18px 18px 40px} }
+  body{
+    margin:0; padding:18px 14px 40px; background:var(--bg); color:var(--txt);
+    font-family:Vazirmatn,system-ui,Tahoma,sans-serif; line-height:1.7;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:1.15rem;margin:0 0 4px;font-weight:700}
+  .sub{color:var(--dim);font-size:.8rem;margin-bottom:16px}
+  .grid{display:grid;gap:12px}
+  @media(min-width:620px){ .grid.two{grid-template-columns:1fr 1fr} }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:16px 18px; position:relative; overflow:hidden;
+  }
+  .card .label{font-size:.82rem;color:var(--dim);display:flex;align-items:center;gap:6px}
+  .card .value{font-size:1.75rem;font-weight:800;letter-spacing:-.5px;margin-top:6px;direction:ltr;text-align:right}
+  .card .unit{font-size:.8rem;color:var(--dim);font-weight:500;margin-inline-start:4px}
+  .card .chg{font-size:.8rem;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;color:var(--dim)}
+  .chg b{font-weight:700}
+  .up{color:var(--up)} .down{color:var(--down)}
+  .card.gold{border-color:rgba(229,185,60,.45)}
+  .card.gold .value{color:var(--gold)}
+  .card.real .value{color:var(--accent)}
+  .card.gap .value{color:var(--txt)}
+  .badge{
+    display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:999px;
+    background:rgba(77,163,255,.14);color:var(--accent);font-weight:600;
+  }
+  .badge.neg{background:rgba(255,92,92,.14);color:var(--down)}
+  .badge.pos{background:rgba(46,204,113,.14);color:var(--up)}
+  .formula{font-size:.78rem;color:var(--dim);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  .formula code{direction:ltr;display:inline-block;font-family:ui-monospace,monospace;color:var(--txt)}
+  .status{font-size:.75rem;color:var(--dim);margin-top:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-inline-end:5px;animation:pulse 1.6s infinite}
+  .dot.err{background:var(--down);animation:none}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  button{
+    font-family:inherit;font-size:.8rem;background:transparent;color:var(--accent);
+    border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:40px;
+  }
+  .note{font-size:.75rem;color:var(--dim);margin-top:14px;line-height:1.9}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <h1>قیمت طلای ۱۸ عیار، دلار و ارزش واقعی طلا</h1>
+  <div class="sub">به‌روزرسانی خودکار هر ۶۰ ثانیه — منبع: tgju.org</div>
 
-  <div class="row" style="justify-content:space-between">
-    <div class="seg" id="tfSeg" style="flex:1;max-width:340px">
-      <button data-tf="15m" class="on">۱۵ دقیقه</button>
-      <button data-tf="1h">۱ ساعته</button>
-    </div>
-    <button class="act primary" id="refresh">به‌روزرسانی</button>
-  </div>
-
-  <div id="dataArea" style="display:none">
-  <div class="card" id="headCard">
-    <div class="row" style="justify-content:space-between;align-items:flex-end">
-      <div>
-        <div class="muted" id="symLabel">XAUT / تومان (XAUTTMN)</div>
-        <div class="price" id="lastPrice">—</div>
-        <div class="chg" id="chg">—</div>
-      </div>
-      <div class="muted" id="srcLabel" style="text-align:left"></div>
-    </div>
-  </div>
-
-
-  <div class="card" id="signalCard">
-    <h2>سیگنال معامله تعهدی</h2>
-    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
-      <span class="badge" id="sigBadge" style="background:var(--gap-surface-2);font-size:15px;padding:6px 16px">—</span>
-      <span class="muted" id="sigNote"></span>
-    </div>
-    <div class="grid" id="sigLevels"></div>
-    <div class="row" style="margin-top:12px;gap:10px">
-      <label class="muted" style="flex:1;min-width:120px">سرمایه (تومان)
-        <input id="capital" type="text" inputmode="numeric" value="۱۰٬۰۰۰٬۰۰۰" style="width:100%;margin-top:4px">
-      </label>
-      <label class="muted" style="flex:1;min-width:120px">اهرم
-        <input id="lev" type="number" inputmode="decimal" value="5" min="1" max="50" style="width:100%;margin-top:4px">
-      </label>
-    </div>
-    <div class="grid" id="sigCalc" style="margin-top:10px"></div>
-    <div class="muted" id="sigWarn" style="margin-top:10px"></div>
-    <div class="muted" id="rateNote" style="margin-top:8px"></div>
-  </div>
-
-  <div class="card">
-    <h2>نمودار قیمت، میانگین‌ها و حجم</h2>
-    <canvas id="chart" height="420"></canvas>
-    <div class="legend">
-      <span><i style="background:#e0b25a"></i>قیمت</span>
-      <span><i style="background:#4c9aff"></i>میانگین ۲۰</span>
-      <span><i style="background:#a78bfa"></i>میانگین ۵۰</span>
-      <span><i style="background:#8b93a1"></i>خط روند خودکار</span>
-    </div>
-    <div class="muted" id="chartNote" style="margin-top:8px"></div>
-  </div>
-
-  <div class="card">
-    <h2>خوانش خودکار</h2>
-    <div class="verdict">
-      <div class="score" id="score">—</div>
-      <div>
-        <span class="badge" id="verdictBadge" style="background:var(--gap-surface-2)">در انتظار داده</span>
-        <div class="muted" id="verdictSub" style="margin-top:4px">برای شروع، داده را بارگذاری کن</div>
+  <div class="grid two">
+    <div class="card gold">
+      <div class="label">طلای ۱۸ عیار (هر گرم)</div>
+      <div class="value"><span id="g18">—</span><span class="unit">تومان</span></div>
+      <div class="chg">
+        <span>تغییر روز: <b id="g18c">—</b></span>
+        <span>کمترین: <b id="g18l">—</b></span>
+        <span>بیشترین: <b id="g18h">—</b></span>
       </div>
     </div>
-    <ul class="reasons" id="reasons"></ul>
-  </div>
 
-  <div class="card">
-    <h2>اعداد کلیدی</h2>
-    <div class="grid" id="stats"></div>
-  </div>
-
-  </div>
-
-  <div class="card">
-    <h2>منبع داده</h2>
-    <div class="row">
-      <select id="source" style="flex:1;min-width:160px">
-        <option value="nobitex">نوبیتکس — XAUT/IRT (تومانی)</option>
-        <option value="csv">فایل CSV تومانی</option>
-      </select>
-      <button class="act" id="loadBtn">بارگذاری</button>
+    <div class="card">
+      <div class="label">دلار آمریکا (بازار آزاد)</div>
+      <div class="value"><span id="usd">—</span><span class="unit">تومان</span></div>
+      <div class="chg">
+        <span>تغییر روز: <b id="usdc">—</b></span>
+        <span>کمترین: <b id="usdl">—</b></span>
+        <span>بیشترین: <b id="usdh">—</b></span>
+      </div>
     </div>
-    <div class="muted" style="margin-top:8px">داده فقط از بازار <b>تومانی XAUT/IRT</b> خوانده می‌شود؛ همان قیمتی که روی آن معامله می‌کنی. هیچ نرخ دلاری در کار نیست و چیزی وارد نمی‌کنی. اگر اتصال برقرار نشد، فایل CSV تومانی بارگذاری کن.</div>
-    <div id="csvBox" style="display:none;margin-top:10px">
-      <input type="file" id="csvFile" accept=".csv,.txt">
-      <div class="muted" style="margin-top:6px">ستون‌ها: زمان، open، high، low، close، volume (با کاما یا تب) — قیمت‌ها تومانی. زمان می‌تواند میلی‌ثانیه یا تاریخ ISO باشد.</div>
+
+    <div class="card real">
+      <div class="label">ارزش واقعی طلای ۱۸ عیار (هر گرم)</div>
+      <div class="value"><span id="real">—</span><span class="unit">تومان</span></div>
+      <div class="chg">
+        <span>مبنای محاسبه: انس جهانی × نرخ دلار</span>
+      </div>
+      <div class="formula">
+        <code>ons ÷ 31.1035 × 0.75 × دلار</code>
+      </div>
     </div>
-    <div id="errBox"></div>
+
+    <div class="card gap">
+      <div class="label">اختلاف ارزش واقعی با طلای ۱۸ عیار داخلی</div>
+      <div class="value"><span id="gap">—</span><span class="unit">تومان</span></div>
+      <div class="chg">
+        <span id="bubbleWrap">حباب: <b id="bubble">—</b></span>
+      </div>
+      <div class="formula">
+        <code>ارزش واقعی − قیمت بازار داخلی</code>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">انس طلای جهانی</div>
+      <div class="value"><span id="ons">—</span><span class="unit">دلار</span></div>
+      <div class="chg">
+        <span>تغییر روز: <b id="onsc">—</b></span>
+        <span>کمترین: <b id="onsl">—</b></span>
+        <span>بیشترین: <b id="onsh">—</b></span>
+      </div>
+    </div>
   </div>
 
-  <div class="card empty" id="emptyCard">
-    <p>برای دیدن تحلیل XAUT، داده را بارگذاری کن.</p>
-    <button class="act primary" id="emptyLoad">بارگذاری داده XAUT</button>
+  <div class="status">
+    <span><span class="dot" id="dot"></span><span id="status">در حال دریافت داده…</span></span>
+    <button id="refresh">به‌روزرسانی دستی</button>
   </div>
 
+  <div class="note">
+    «ارزش واقعی» قیمت ذاتی هر گرم طلای ۱۸ عیار بر پایه انس جهانی و نرخ دلار است؛ اختلاف مثبت آن با قیمت بازار همان حباب/اختلاف بازار داخلی است.
+    اعداد از جدول روزانه tgju خوانده می‌شوند و ممکن است چند دقیقه با آخرین معامله فاصله داشته باشند.
+  </div>
 </div>
 
 <script>
-(function(){
-  'use strict';
-  const $ = s => document.querySelector(s);
-  const fa = n => Number(n).toLocaleString('fa-IR', {maximumFractionDigits: 4});
-  const faPrice = n => Number(n).toLocaleString('fa-IR', {maximumFractionDigits: 0}) + ' تومان';
-  const parseNum = v => Number(String(v).replace(/[۰-۹]/g, d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g,'')) || 0;
+const API = "https://api.tgju.org/v1/market/indicator/summary-table-data/";
+const OZ_TO_GRAM = 31.1034768;
 
-  let state = { tf: '15m', candles: [], source: 'nobitex', symbol: 'XAUT/IRT', funding: null, rate: null, rateSrc: '' };
+const num = s => parseFloat(String(s).replace(/<[^>]*>/g,"").replace(/,/g,"").replace(/[^\d.\-]/g,""));
+const fmt = n => n.toLocaleString("fa-IR", {maximumFractionDigits: 0});
+const fmt2 = n => n.toLocaleString("fa-IR", {maximumFractionDigits: 2});
 
-  // ---------- helpers ----------
-  function sma(arr, p){
-    const out = new Array(arr.length).fill(null);
-    let sum = 0;
-    for (let i=0;i<arr.length;i++){
-      sum += arr[i];
-      if (i >= p) sum -= arr[i-p];
-      if (i >= p-1) out[i] = sum/p;
-    }
-    return out;
+function setChg(el, chgEl, pctEl, row){
+  const chg = num(row[4]), pct = row[5];
+  el.textContent = (chg > 0 ? "▲ " : chg < 0 ? "▼ " : "") + fmt(Math.abs(chg));
+  el.className = chg > 0 ? "up" : chg < 0 ? "down" : "";
+}
+
+async function get(sym){
+  const r = await fetch(API + sym + "?lang=fa&order_dir=desc&start=0&length=1", {cache:"no-store"});
+  if(!r.ok) throw new Error(sym);
+  const j = await r.json();
+  return j.data[0]; // [open, low, high, close, change, pct, date, jalali]
+}
+
+async function load(){
+  const dot = document.getElementById("dot");
+  const status = document.getElementById("status");
+  try{
+    const [g, d, o] = await Promise.all([get("geram18"), get("price_dollar_rl"), get("ons")]);
+
+    // طلای ۱۸ عیار (ریال → تومان)
+    const g18 = num(g[3]) / 10;
+    document.getElementById("g18").textContent = fmt(g18);
+    document.getElementById("g18l").textContent = fmt(num(g[1]) / 10);
+    document.getElementById("g18h").textContent = fmt(num(g[2]) / 10);
+    setChg(document.getElementById("g18c"), null, null, [0,0,0,0, num(g[4])/10, g[5]]);
+
+    // دلار (ریال → تومان)
+    const usd = num(d[3]) / 10;
+    document.getElementById("usd").textContent = fmt(usd);
+    document.getElementById("usdl").textContent = fmt(num(d[1]) / 10);
+    document.getElementById("usdh").textContent = fmt(num(d[2]) / 10);
+    setChg(document.getElementById("usdc"), null, null, [0,0,0,0, num(d[4])/10, d[5]]);
+
+    // انس
+    const ons = num(o[3]);
+    document.getElementById("ons").textContent = fmt2(ons);
+    document.getElementById("onsl").textContent = fmt2(num(o[1]));
+    document.getElementById("onsh").textContent = fmt2(num(o[2]));
+    setChg(document.getElementById("onsc"), null, null, o);
+
+    // ارزش واقعی
+    const real = ons / OZ_TO_GRAM * 0.75 * usd;
+    document.getElementById("real").textContent = fmt(real);
+
+    // اختلاف (ارزش واقعی − بازار داخلی) و حباب
+    const gap = real - g18;
+    const diffPct = (g18 / real - 1) * 100;
+    const gapEl = document.getElementById("gap");
+    gapEl.textContent = (gap > 0 ? "+" : gap < 0 ? "−" : "") + fmt(Math.abs(gap));
+    gapEl.className = gap > 0 ? "up" : gap < 0 ? "down" : "";
+    const b = document.getElementById("bubble");
+    b.textContent = (diffPct > 0 ? "+" : "") + fmt2(diffPct) + "٪";
+    b.className = diffPct > 0 ? "up" : "down";
+    document.getElementById("bubbleWrap").className = "badge " + (diffPct > 0 ? "pos" : "neg");
+
+    dot.className = "dot";
+    status.textContent = "آخرین به‌روزرسانی: " + new Date().toLocaleTimeString("fa-IR") +
+      " — تاریخ داده: " + (g[7] || g[6]);
+  }catch(e){
+    dot.className = "dot err";
+    status.textContent = "خطا در دریافت داده؛ اتصال اینترنت را بررسی کنید.";
   }
-  function ema(arr, p){
-    const out = new Array(arr.length).fill(null);
-    const k = 2/(p+1);
-    let prev = null;
-    for (let i=0;i<arr.length;i++){
-      if (i === p-1){
-        let s=0; for(let j=0;j<p;j++) s+=arr[j];
-        prev = s/p; out[i]=prev;
-      } else if (i >= p){
-        prev = arr[i]*k + prev*(1-k); out[i]=prev;
-      }
-    }
-    return out;
-  }
-  function rsi(closes, p=14){
-    const out = new Array(closes.length).fill(null);
-    let g=0,l=0;
-    for (let i=1;i<closes.length;i++){
-      const d = closes[i]-closes[i-1];
-      const up = Math.max(d,0), dn = Math.max(-d,0);
-      if (i <= p){ g+=up; l+=dn; if(i===p){ g/=p; l/=p; out[i] = l===0?100:100-100/(1+g/l); } }
-      else { g=(g*(p-1)+up)/p; l=(l*(p-1)+dn)/p; out[i] = l===0?100:100-100/(1+g/l); }
-    }
-    return out;
-  }
-  function macd(closes){
-    const e12 = ema(closes,12), e26 = ema(closes,26);
-    const line = closes.map((_,i)=> (e12[i]!=null && e26[i]!=null) ? e12[i]-e26[i] : null);
-    const valid = line.map(v=>v==null?0:v);
-    const sig = ema(valid, 9).map((v,i)=> line[i]==null?null:v);
-    return {line, sig};
-  }
-  function atr(c, p=14){
-    const tr = c.map((k,i)=> i===0 ? k.h-k.l : Math.max(k.h-k.l, Math.abs(k.h-c[i-1].c), Math.abs(k.l-c[i-1].c)));
-    const out = new Array(c.length).fill(null);
-    let prev=null;
-    for(let i=0;i<tr.length;i++){
-      if(i===p-1){ let s=0; for(let j=0;j<p;j++) s+=tr[j]; prev=s/p; out[i]=prev; }
-      else if(i>=p){ prev=(prev*(p-1)+tr[i])/p; out[i]=prev; }
-    }
-    return out;
-  }
+}
 
-  // ---------- data fetching ----------
-  function withTimeout(p, ms){
-    return Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error('زمان پاسخ تمام شد')), ms))]);
-  }
-  function nobitexUrl(tf){
-    const res = tf==='1h' ? 60 : 15;
-    const to = Math.floor(Date.now()/1000);
-    const from = to - res*60*300;
-    return `https://apiv2.nobitex.ir/market/udf/history?symbol=XAUTIRT&resolution=${res}&from=${from}&to=${to}`;
-  }
-  // مسیرهای دسترسی: مستقیم، سپس چند واسط عمومی برای دور زدن محدودیت CORS مرورگر
-  function routes(u){
-    const e = encodeURIComponent(u);
-    return [
-      u,
-      'https://api.allorigins.win/raw?url=' + e,
-      'https://api.codetabs.com/v1/proxy?quest=' + e,
-      'https://corsproxy.io/?url=' + e,
-      'https://thingproxy.freeboard.io/fetch/' + u,
-      'https://r.jina.ai/' + u
-    ];
-  }
-  function parseUdf(j){
-    if (!j || j.s !== 'ok' || !Array.isArray(j.t) || !j.t.length) return null;
-    const out = j.t.map((t,i)=>({t:t*1000, o:+j.o[i], h:+j.h[i], l:+j.l[i], c:+j.c[i], v:+j.v[i]}))
-                   .filter(k=>k.c>0 && k.o>0);
-    return out.length ? out : null;
-  }
-  async function fetchNobitex(tf){
-    const u = nobitexUrl(tf);
-    let lastErr = null;
-    for (const r of routes(u)){
-      try{
-        const resp = await withTimeout(fetch(r, {cache:'no-store'}), 12000);
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        let txt = await resp.text();
-        let j = null;
-        try{ j = JSON.parse(txt); }catch(_){
-          const m = txt.match(/\{[\s\S]*"s"\s*:\s*"ok"[\s\S]*\}/);
-          if (m) { try{ j = JSON.parse(m[0]); }catch(__){} }
-        }
-        const out = parseUdf(j);
-        if (!out) throw new Error('پاسخ نامعتبر');
-        if (out.length < 60) throw new Error('کندل کافی نبود');
-        return out;
-      }catch(e){ lastErr = e; }
-    }
-    throw new Error('همه مسیرهای دریافت بسته بود — ' + (lastErr && lastErr.message ? lastErr.message : 'خطای شبکه'));
-  }
-  const FETCHERS = {nobitex:fetchNobitex};
-
-  function parseCSV(text){
-    const lines = text.trim().split(/\r?\n/).filter(Boolean);
-    const out = [];
-    for (const line of lines){
-      const p = line.split(/[,\t;]/).map(s=>s.trim());
-      if (p.length < 5) continue;
-      let t;
-      if (/^\d{10,}$/.test(p[0])) t = p[0].length > 10 ? +p[0] : +p[0]*1000;
-      else t = Date.parse(p[0]);
-      const nums = p.slice(1).map(Number);
-      if (isNaN(t) || nums.slice(0,4).some(isNaN)) continue;
-      out.push({t, o:nums[0], h:nums[1], l:nums[2], c:nums[3], v: nums[4]||0});
-    }
-    if (out.length < 60) throw new Error('داده کافی نیست (حداقل ۶۰ کندل لازم است)');
-    out.sort((a,b)=>a.t-b.t);
-    return out;
-  }
-
-  async function load(){
-    const src = $('#source').value;
-    $('#errBox').innerHTML = '';
-    if (src === 'csv'){ $('#csvBox').style.display='block'; return; }
-    $('#csvBox').style.display='none';
-    setLoading(true);
-    try{
-      const c = await FETCHERS.nobitex(state.tf);
-      if (!c || c.length < 60) throw new Error('کندل کافی نبود');
-      state.candles = c;
-      state.source = 'nobitex';
-      state.rate = null; state.rateSrc = 'مستقیم تومانی — بدون تبدیل';
-      state.funding = null;
-      render();
-      setLoading(false);
-      return;
-    }catch(e){
-      $('#errBox').innerHTML = `<div class="err">دریافت داده از نوبیتکس ناموفق بود (${e && e.message ? e.message : 'خطای شبکه'}). معمولاً یعنی مرورگر جلوی درخواست مستقیم به apiv2.nobitex.ir را می‌گیرد. دوباره تلاش کن؛ اگر باز هم نشد فایل CSV تومانی بارگذاری کن.</div>`;
-    }
-    setLoading(false);
-  }
-  function setLoading(on){
-    $('#loadBtn').disabled = on;
-    $('#loadBtn').innerHTML = on ? '<span class="spinner"></span>' : 'بارگذاری';
-  }
-
-  // ---------- analysis ----------
-  function analyze(c){
-    const closes = c.map(k=>k.c);
-    const vols = c.map(k=>k.v);
-    const ma20 = sma(closes,20), ma50 = sma(closes,50);
-    const vma20 = sma(vols,20);
-    const r = rsi(closes,14);
-    const m = macd(closes);
-    const a = atr(c,14);
-    const n = c.length-1;
-    const price = closes[n];
-    const m20 = ma20[n], m50 = ma50[n];
-    const vol = vols[n], vma = vma20[n];
-    const reasons = [];
-    let score = 50;
-
-    // trend structure: higher highs/lows over last 40 bars
-    const seg = c.slice(Math.max(0,n-40), n+1);
-    const hi = Math.max(...seg.map(k=>k.h)), lo = Math.min(...seg.map(k=>k.l));
-    const slope20 = (ma20[n] - ma20[Math.max(0,n-10)]) / ma20[Math.max(0,n-10)] * 100;
-    const slope50 = (ma50[n] - ma50[Math.max(0,n-10)]) / ma50[Math.max(0,n-10)] * 100;
-
-    if (m20!=null && m50!=null){
-      if (price > m20 && m20 > m50){ score += 18; reasons.push(['p','قیمت بالای میانگین ۲۰ و میانگین ۲۰ بالای ۵۰ — ساختار صعودی']); }
-      else if (price < m20 && m20 < m50){ score -= 18; reasons.push(['n','قیمت زیر میانگین ۲۰ و میانگین ۲۰ زیر ۵۰ — ساختار نزولی']); }
-      else if (price > m20){ score += 8; reasons.push(['p','قیمت بالای میانگین ۲۰ ولی میانگین‌ها هنوز مرتب نشده‌اند']); }
-      else { score -= 8; reasons.push(['n','قیمت زیر میانگین ۲۰ ولی میانگین‌ها هنوز نزولی کامل نشده‌اند']); }
-
-      const dist20 = (price - m20)/m20*100;
-      if (dist20 > 2.5){ score -= 6; reasons.push(['z',`فاصله قیمت از میانگین ۲۰ برابر ${fa(dist20)}٪ — احتمال برگشت به میانگین`]); }
-      else if (dist20 < -2.5){ score += 6; reasons.push(['z',`فاصله قیمت از میانگین ۲۰ برابر ${fa(dist20)}٪ — اشباع فروش`]); }
-
-      if (slope20 > 0.15){ score += 6; reasons.push(['p',`شیب میانگین ۲۰ مثبت (${fa(slope20)}٪ در ۱۰ کندل)`]); }
-      else if (slope20 < -0.15){ score -= 6; reasons.push(['n',`شیب میانگین ۲۰ منفی (${fa(slope20)}٪ در ۱۰ کندل)`]); }
-    }
-
-    // volume
-    const vr = vma ? vol/vma : 1;
-    if (vr > 1.5){ score += 6; reasons.push(['p',`حجم ${fa(vr)} برابر میانگین ۲۰ کندل — تأیید حرکت`]); }
-    else if (vr < 0.6){ score -= 4; reasons.push(['z',`حجم ${fa(vr)} برابر میانگین — حرکت بدون تأیید حجم`]); }
-
-    // RSI
-    const rv = r[n];
-    if (rv != null){
-      if (rv > 70){ score -= 8; reasons.push(['n',`RSI برابر ${fa(rv)} — اشباع خرید`]); }
-      else if (rv < 30){ score += 8; reasons.push(['p',`RSI برابر ${fa(rv)} — اشباع فروش`]); }
-      else if (rv > 55){ score += 4; reasons.push(['p',`RSI برابر ${fa(rv)} — مومنتوم مثبت`]); }
-      else if (rv < 45){ score -= 4; reasons.push(['n',`RSI برابر ${fa(rv)} — مومنتوم منفی`]); }
-    }
-
-    // MACD
-    if (m.line[n]!=null && m.sig[n]!=null){
-      if (m.line[n] > m.sig[n]){ score += 5; reasons.push(['p','MACD بالای خط سیگنال']); }
-      else { score -= 5; reasons.push(['n','MACD زیر خط سیگنال']); }
-    }
-
-    // trendline: linear regression over last 60 bars
-    const tl = c.slice(Math.max(0,n-59), n+1);
-    const xs = tl.map((_,i)=>i), ys = tl.map(k=>k.c);
-    const mx = xs.reduce((a,b)=>a+b,0)/xs.length, my = ys.reduce((a,b)=>a+b,0)/ys.length;
-    let num=0, den=0;
-    for(let i=0;i<xs.length;i++){ num += (xs[i]-mx)*(ys[i]-my); den += (xs[i]-mx)**2; }
-    const slope = den ? num/den : 0;
-    const intercept = my - slope*mx;
-    const trendDir = slope > 0 ? 'صعودی' : slope < 0 ? 'نزولی' : 'خنثی';
-    const trendPct = my ? slope*tl.length/my*100 : 0;
-
-    score = Math.max(0, Math.min(100, Math.round(score)));
-
-    let verdict, vcolor;
-    if (score >= 70){ verdict='سیگنال لانگ'; vcolor='var(--gap-success)'; }
-    else if (score >= 55){ verdict='متمایل به لانگ'; vcolor='var(--gap-success)'; }
-    else if (score > 45){ verdict='بی‌طرف / صبر'; vcolor='var(--gap-text-2)'; }
-    else if (score > 30){ verdict='متمایل به شورت'; vcolor='var(--gap-danger)'; }
-    else { verdict='سیگنال شورت'; vcolor='var(--gap-danger)'; }
-
-    // ---- signal (futures / margin) ----
-    const atrV = a[n] || price*0.005;
-    const dir = score >= 60 ? 'long' : score <= 40 ? 'short' : 'wait';
-    const entry = price;
-    const sl = dir==='long' ? entry - 1.5*atrV : entry + 1.5*atrV;
-    const tp1 = dir==='long' ? entry + 1.5*atrV : entry - 1.5*atrV;
-    const tp2 = dir==='long' ? entry + 3*atrV : entry - 3*atrV;
-    const slPct = Math.abs(entry-sl)/entry*100;
-    const atrPct = atrV/price*100;
-    const suggestLev = atrPct < 0.25 ? 10 : atrPct < 0.5 ? 7 : atrPct < 0.9 ? 5 : 3;
-
-    return {closes, ma20, ma50, vma20, rsi:r, macd:m, atr:a,
-      dir, entry, sl, tp1, tp2, slPct, atrPct, suggestLev,
-      price, m20, m50, vol, vma, vr, rv, score, verdict, vcolor, reasons,
-      trendDir, trendPct, slope, intercept, tlStart: Math.max(0,n-59),
-      hi, lo, slope20, slope50};
-  }
-
-  // ---------- rendering ----------
-  function render(){
-    const c = state.candles;
-    if (!c || !c.length) return;
-    $('#emptyCard').style.display='none';
-    $('#dataArea').style.display='block';
-    const a = analyze(c);
-    const n = c.length-1;
-    const prev = c[n-1] ? c[n-1].c : c[n].o;
-    const chg = (a.price - prev)/prev*100;
-
-    $('#lastPrice').textContent = faPrice(a.price);
-    const chgEl = $('#chg');
-    chgEl.textContent = (chg>=0?'+':'') + fa(chg) + '٪ در آخرین کندل';
-    chgEl.className = 'chg ' + (chg>=0?'up':'down');
-    $('#symLabel').textContent = 'XAUT / تومان (XAUTTMN) — ' + (state.tf==='1h'?'تایم‌فریم ۱ ساعته':'تایم‌فریم ۱۵ دقیقه');
-    const srcNames = {nobitex:'نوبیتکس — XAUT/IRT (تومانی)', csv:'فایل CSV تومانی'};
-    $('#srcLabel').innerHTML = `${srcNames[state.source]||''}<br>${fa(c.length)} کندل<br>قیمت تومانی، بدون تبدیل`;
-
-    // verdict
-    $('#score').textContent = fa(a.score);
-    $('#score').style.borderColor = a.vcolor;
-    $('#score').style.color = a.vcolor;
-    const badge = $('#verdictBadge');
-    badge.textContent = a.verdict;
-    badge.style.background = a.vcolor;
-    badge.style.color = a.vcolor === 'var(--gap-text-2)' ? 'var(--gap-text)' : '#fff';
-    $('#verdictSub').textContent = `روند ۶۰ کندل اخیر: ${a.trendDir} (${fa(a.trendPct)}٪)`;
-
-    const ul = $('#reasons');
-    ul.innerHTML = '';
-    a.reasons.forEach(([cls, txt])=>{
-      const li = document.createElement('li');
-      li.className = cls;
-      li.innerHTML = `<span class="dot ${cls}"></span><span>${txt}</span>`;
-      ul.appendChild(li);
-    });
-
-    // stats
-    const stats = [
-      ['میانگین ۲۰', a.m20!=null ? faPrice(a.m20) : '—', a.m20!=null ? (a.price>=a.m20?'قیمت بالای آن':'قیمت زیر آن') : ''],
-      ['میانگین ۵۰', a.m50!=null ? faPrice(a.m50) : '—', a.m50!=null ? (a.price>=a.m50?'قیمت بالای آن':'قیمت زیر آن') : ''],
-      ['حجم / میانگین حجم', fa(a.vr)+'×', a.vr>1.5?'حجم بالا':a.vr<0.6?'حجم کم':'حجم عادی'],
-      ['RSI (۱۴)', a.rv!=null?fa(a.rv):'—', a.rv>70?'اشباع خرید':a.rv<30?'اشباع فروش':'میانه'],
-      ['ATR (۱۴)', a.atr[n]!=null?faPrice(a.atr[n]):'—', 'نوسان هر کندل'],
-      ['سقف ۴۰ کندل', faPrice(a.hi), ''],
-      ['کف ۴۰ کندل', faPrice(a.lo), ''],
-      ['شیب میانگین ۲۰', fa(a.slope20)+'٪', 'در ۱۰ کندل اخیر']
-    ];
-    $('#stats').innerHTML = stats.map(([k,v,note])=>
-      `<div class="kv"><div class="k">${k}</div><div class="v">${v}</div>${note?`<div class="k" style="margin-top:2px">${note}</div>`:''}</div>`
-    ).join('');
-
-    renderSignal(a, c);
-    drawChart(c, a);
-  }
-
-
-  function renderSignal(a, c){
-    const n = c.length-1;
-    const badge = $('#sigBadge');
-    const dirLabel = a.dir==='long' ? 'لانگ / خرید' : a.dir==='short' ? 'شورت / فروش' : 'بدون سیگنال — صبر';
-    badge.textContent = dirLabel;
-    badge.style.background = a.dir==='long' ? 'var(--gap-success)' : a.dir==='short' ? 'var(--gap-danger)' : 'var(--gap-surface-2)';
-    badge.style.color = a.dir==='wait' ? 'var(--gap-text)' : '#fff';
-    $('#sigNote').textContent = a.dir==='wait'
-      ? `امتیاز ${fa(a.score)} در ناحیه بی‌طرف؛ ورود نکن`
-      : `امتیاز ${fa(a.score)} — ورود بازار، حد ضرر ${fa(a.slPct)}٪`;
-
-    const lv = [
-      ['ورود', faPrice(a.entry), 'قیمت فعلی'],
-      ['حد ضرر', faPrice(a.sl), a.dir==='long' ? 'زیر ورود' : 'بالای ورود'],
-      ['هدف اول', faPrice(a.tp1), 'ریسک : ریوارد ۱'],
-      ['هدف دوم', faPrice(a.tp2), 'ریسک : ریوارد ۲']
-    ];
-    $('#sigLevels').innerHTML = lv.map(([k,v,note])=>
-      `<div class="kv"><div class="k">${k}</div><div class="v">${v}</div><div class="k" style="margin-top:2px">${note}</div></div>`
-    ).join('');
-
-    const capital = Math.max(0, parseNum($('#capital').value));
-    const lev = Math.max(1, Math.min(50, +$('#lev').value || 1));
-    const margin = capital;                 // تمام سرمایه به‌عنوان مارجین
-    const notional = capital*lev;           // ارزش قرارداد
-    const mmr = 0.005;                      // نرخ مارجین نگهداری
-    const isLong = a.dir !== 'short';
-    const move = 1/lev - mmr;               // درصد حرکت لازم تا لیکویید
-    const liq = isLong ? a.entry*(1 - move) : a.entry*(1 + move);
-    const liqDist = move*100;
-
-    const calc = [
-      ['حجم پوزیشن', faPrice(notional), 'ارزش قرارداد'],
-      ['مارجین لازم', faPrice(margin), `با اهرم ${fa(lev)}×`],
-      ['مقدار XAUT', fa(notional/a.entry)+' اونس', ''],
-      ['قیمت لیکویید', faPrice(liq), `${isLong?'زیر':'بالای'} ورود — فاصله ${fa(liqDist)}٪`]
-    ];
-    $('#sigCalc').innerHTML = calc.map(([k,v,note])=>
-      `<div class="kv"><div class="k">${k}</div><div class="v">${v}</div>${note?`<div class="k" style="margin-top:2px">${note}</div>`:''}</div>`
-    ).join('');
-
-    let warn = `اهرم پیشنهادی برای این نوسان: ${fa(a.suggestLev)}× (ATR هر کندل ${fa(a.atrPct)}٪). `;
-    if (liqDist < a.slPct) warn += `⚠ با اهرم ${fa(lev)}× لیکویید قبل از حد ضرر فعال می‌شود؛ اهرم را کم کن. `;
-    $('#sigWarn').textContent = warn;
-    $('#rateNote').textContent = state.source==='nobitex'
-      ? 'قیمت‌ها مستقیم از بازار تومانی XAUT/IRT نوبیتکس آمده‌اند؛ هیچ تبدیل دلاری در کار نیست.'
-      : 'قیمت‌ها تومانی و از فایل خودت خوانده شده‌اند.';
-  }
-
-  function drawChart(c, a){
-    const cv = $('#chart');
-    const dpr = window.devicePixelRatio || 1;
-    const W = cv.clientWidth, H = 420;
-    cv.width = W*dpr; cv.height = H*dpr;
-    const ctx = cv.getContext('2d');
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,W,H);
-
-    const padL = 8, padR = 58, padT = 10, padB = 8;
-    const chartH = H - padT - padB;
-    const priceH = chartH * 0.72;
-    const volH = chartH * 0.24;
-    const volTop = padT + priceH + chartH*0.04;
-    const plotW = W - padL - padR;
-
-    const n = c.length;
-    const vis = Math.min(n, 120);
-    const start = n - vis;
-    const view = c.slice(start);
-    const ma20v = a.ma20.slice(start), ma50v = a.ma50.slice(start);
-    const vmaV = a.vma20.slice(start);
-
-    let pmin = Infinity, pmax = -Infinity;
-    view.forEach(k=>{ pmin=Math.min(pmin,k.l); pmax=Math.max(pmax,k.h); });
-    [ma20v, ma50v].forEach(arr=>arr.forEach(v=>{ if(v!=null){ pmin=Math.min(pmin,v); pmax=Math.max(pmax,v); } }));
-    const pad = (pmax-pmin)*0.06 || 1;
-    pmin -= pad; pmax += pad;
-    const y = p => padT + (pmax - p)/(pmax-pmin)*priceH;
-    const x = i => padL + (i+0.5)/vis*plotW;
-
-    const vmax = Math.max(...view.map(k=>k.v), ...vmaV.filter(v=>v!=null), 1);
-
-    // grid + price labels
-    ctx.font = '11px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    for (let g=0; g<=4; g++){
-      const p = pmin + (pmax-pmin)*g/4;
-      const yy = y(p);
-      ctx.strokeStyle = 'rgba(128,128,128,.18)';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL+plotW, yy); ctx.stroke();
-      ctx.fillStyle = 'rgba(128,128,128,.9)';
-      ctx.fillText(p.toLocaleString('en-US',{maximumFractionDigits:0}), padL+plotW+6, yy);
-    }
-
-    // candles
-    const cw = Math.max(1.5, plotW/vis*0.62);
-    view.forEach((k,i)=>{
-      const up = k.c >= k.o;
-      ctx.strokeStyle = up ? '#2e9e6b' : '#d9534f';
-      ctx.fillStyle = up ? '#2e9e6b' : '#d9534f';
-      const cx = x(i);
-      ctx.beginPath(); ctx.moveTo(cx, y(k.h)); ctx.lineTo(cx, y(k.l)); ctx.lineWidth=1; ctx.stroke();
-      const yo = y(k.o), yc = y(k.c);
-      const top = Math.min(yo,yc), hgt = Math.max(1, Math.abs(yc-yo));
-      ctx.fillRect(cx-cw/2, top, cw, hgt);
-
-      // volume
-      const vh = k.v/vmax*volH;
-      ctx.globalAlpha = 0.55;
-      ctx.fillRect(cx-cw/2, volTop+volH-vh, cw, vh);
-      ctx.globalAlpha = 1;
-    });
-
-    // MAs
-    function line(arr, color, width){
-      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
-      let started = false;
-      arr.forEach((v,i)=>{
-        if (v==null) return;
-        const px = x(i), py = y(v);
-        if (!started){ ctx.moveTo(px,py); started=true; } else ctx.lineTo(px,py);
-      });
-      ctx.stroke();
-    }
-    line(ma20v, '#4c9aff', 1.8);
-    line(ma50v, '#a78bfa', 1.8);
-
-    // volume MA
-    ctx.strokeStyle = 'rgba(200,150,62,.9)'; ctx.lineWidth = 1.4; ctx.beginPath();
-    let st=false;
-    vmaV.forEach((v,i)=>{
-      if(v==null) return;
-      const px=x(i), py=volTop+volH-(v/vmax*volH);
-      if(!st){ctx.moveTo(px,py);st=true;} else ctx.lineTo(px,py);
-    });
-    ctx.stroke();
-
-    // auto trendline (regression over last 60 bars, clipped to view)
-    const tlStart = a.tlStart;
-    const i0 = Math.max(tlStart, start);
-    const i1 = n-1;
-    if (i1 > i0){
-      const p0 = a.slope*(i0-tlStart) + a.intercept;
-      const p1 = a.slope*(i1-tlStart) + a.intercept;
-      ctx.strokeStyle = 'rgba(139,147,161,.95)';
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([6,4]);
-      ctx.beginPath();
-      ctx.moveTo(x(i0-start), y(p0));
-      ctx.lineTo(x(i1-start), y(p1));
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // last price marker
-    const lastY = y(a.price);
-    ctx.strokeStyle = 'rgba(224,178,90,.8)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
-    ctx.beginPath(); ctx.moveTo(padL,lastY); ctx.lineTo(padL+plotW,lastY); ctx.stroke();
-    ctx.setLineDash([]);
-
-    $('#chartNote').textContent = `نمایش ${fa(vis)} کندل آخر — خط‌چین خاکستری، خط روند رگرسیون ۶۰ کندل اخیر است.`;
-  }
-
-  // ---------- events ----------
-  $('#tfSeg').addEventListener('click', e=>{
-    const b = e.target.closest('button'); if(!b) return;
-    document.querySelectorAll('#tfSeg button').forEach(x=>x.classList.remove('on'));
-    b.classList.add('on');
-    state.tf = b.dataset.tf;
-    if (state.source !== 'csv') load(); else render();
-  });
-  $('#source').addEventListener('change', e=>{
-    $('#csvBox').style.display = e.target.value==='csv' ? 'block' : 'none';
-  });
-  $('#loadBtn').addEventListener('click', load);
-  $('#emptyLoad').addEventListener('click', load);
-  ['#capital','#lev'].forEach(id=>{
-    $(id).addEventListener('input', ()=>{ if(state.candles.length) render(); });
-  });
-  $('#capital').addEventListener('input', ()=>{
-    const d = String($('#capital').value).replace(/[^0-9۰-۹٠-٩]/g,'');
-    const n = parseNum(d);
-    $('#capital').value = n ? n.toLocaleString('fa-IR') : '';
-  });
-  $('#refresh').addEventListener('click', ()=>{ if(state.source!=='csv') load(); else render(); });
-  $('#csvFile').addEventListener('change', e=>{
-    const f = e.target.files[0]; if(!f) return;
-    const rd = new FileReader();
-    rd.onload = () => {
-      try{
-        state.candles = parseCSV(rd.result);
-        state.source = 'csv';
-        $('#errBox').innerHTML = '';
-        render();
-      }catch(err){
-        $('#errBox').innerHTML = `<div class="err">${err.message}</div>`;
-      }
-    };
-    rd.readAsText(f);
-  });
-  window.addEventListener('resize', ()=>{ if(state.candles.length) render(); });
-
-})();
+document.getElementById("refresh").addEventListener("click", load);
+load();
+setInterval(load, 60000);
 </script>
 </body>
 </html>
